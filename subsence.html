@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>SubSense – see what your subscriptions really cost</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Karla:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f7f3f8;
+            --surface: #fff;
+            --ink: #2a1632;
+            --muted: #76617f;
+            --line: #e3d7e8;
+            --accent: #8a1fa8;
+            --onaccent: #fff;
+            --warn: #c2410c;
+            --warnbg: #fde4d3;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            color-scheme: light
+        }
+
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #180e1d;
+                --surface: #241530;
+                --ink: #f3e8f7;
+                --muted: #a58fb0;
+                --line: #3b2749;
+                --accent: #d58cf0;
+                --onaccent: #180e1d;
+                --warn: #ffa56b;
+                --warnbg: #44250f;
+                color-scheme: dark
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --bg: #180e1d;
+            --surface: #241530;
+            --ink: #f3e8f7;
+            --muted: #a58fb0;
+            --line: #3b2749;
+            --accent: #d58cf0;
+            --onaccent: #180e1d;
+            --warn: #ffa56b;
+            --warnbg: #44250f;
+            color-scheme: dark
+        }
+
+        html {
+            scroll-padding-top: env(safe-area-inset-top, 0px)
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 16px/1.5 Karla, system-ui, sans-serif
+        }
+
+        main {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 26px 16px 60px
+        }
+
+        h1 {
+            font: 800 clamp(2rem, 6vw, 3.1rem)/1 "Bricolage Grotesque", Georgia, serif;
+            letter-spacing: -.03em;
+            margin: 0
+        }
+
+        .sub {
+            color: var(--muted);
+            margin: 6px 0 20px
+        }
+
+        .hero {
+            background: var(--ink);
+            color: var(--bg);
+            border-radius: 14px;
+            padding: 20px 22px;
+            margin-bottom: 16px;
+            display: flex;
+            gap: 28px;
+            flex-wrap: wrap
+        }
+
+        .hero b {
+            display: block;
+            font: 800 clamp(1.8rem, 6vw, 2.6rem)/1.1 "Bricolage Grotesque", Georgia, serif
+        }
+
+        .hero span {
+            opacity: .75;
+            font-size: .9rem
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: 1.4fr .8fr .9fr 1fr auto;
+            gap: 8px;
+            margin-bottom: 18px
+        }
+
+        @media(max-width:760px) {
+            form {
+                grid-template-columns: 1fr 1fr
+            }
+
+            form input:first-child,
+            form button {
+                grid-column: 1/-1
+            }
+        }
+
+        input,
+        select {
+            font: inherit;
+            padding: 10px 11px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--ink);
+            min-width: 0
+        }
+
+        input:focus,
+        select:focus,
+        button:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px
+        }
+
+        button {
+            font: 600 .95rem Karla, sans-serif;
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: 0;
+            background: var(--accent);
+            color: var(--onaccent);
+            cursor: pointer
+        }
+
+        button.ghost {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid var(--line);
+            padding: 4px 10px;
+            font-size: .85rem
+        }
+
+        h2 {
+            font: 800 1.2rem "Bricolage Grotesque", Georgia, serif;
+            margin: 20px 0 8px
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            flex-wrap: wrap
+        }
+
+        .item small {
+            color: var(--muted);
+            display: block
+        }
+
+        .cost {
+            font-weight: 600;
+            text-align: right
+        }
+
+        .soon {
+            background: var(--warnbg);
+            color: var(--warn);
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-size: .8rem;
+            font-weight: 600;
+            margin-left: 6px
+        }
+
+        .right {
+            display: flex;
+            gap: 12px;
+            align-items: center
+        }
+
+        .empty {
+            color: var(--muted)
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h1>SubSense</h1>
+        <p class="sub">List every subscription and see the real monthly and yearly cost, plus what renews soon.</p>
+        <div class="hero">
+            <div><b id="m">0</b><span>per month</span></div>
+            <div><b id="y">0</b><span>per year</span></div>
+            <div><b id="n">0</b><span>active subscriptions</span></div>
+        </div>
+        <form id="f">
+            <input id="name" placeholder="Name (Netflix, gym, cloud storage…)" required aria-label="Name">
+            <input id="cost" type="number" min="0" step="0.01" placeholder="Cost" required aria-label="Cost">
+            <select id="cycle" aria-label="Billing cycle">
+                <option value="1">Monthly</option>
+                <option value="12">Yearly</option>
+                <option value="0.25">Weekly</option>
+                <option value="3">Quarterly</option>
+            </select>
+            <input id="next" type="date" required aria-label="Next renewal date">
+            <button type="submit">Add</button>
+        </form>
+        <h2>Renewing in the next 7 days</h2>
+        <div id="soon"></div>
+        <h2>All subscriptions, costliest first</h2>
+        <div id="all"></div>
+    </main>
+    <script>
+        const $ = id => document.getElementById(id);
+        let subs = [];
+        try { subs = JSON.parse(localStorage.getItem("subsense") || "[]") } catch (e) { }
+        const save = () => { try { localStorage.setItem("subsense", JSON.stringify(subs)) } catch (e) { } };
+        const mo = s => s.cost / (s.cycle === "1" ? 1 : s.cycle === "12" ? 12 : s.cycle === "3" ? 3 : 0.25);
+        const fmt = n => n.toLocaleString(undefined, { maximumFractionDigits: 0 });
+        const label = { "1": "Monthly", "12": "Yearly", "0.25": "Weekly", "3": "Quarterly" };
+        function nextDate(s) {
+            let d = new Date(s.next + "T00:00:00"); const t = new Date(); t.setHours(0, 0, 0, 0);
+            let g = 0;
+            while (d < t && g++ < 500) { if (s.cycle === "1") d.setMonth(d.getMonth() + 1); else if (s.cycle === "12") d.setFullYear(d.getFullYear() + 1); else if (s.cycle === "3") d.setMonth(d.getMonth() + 3); else d.setDate(d.getDate() + 7) }
+            return d;
+        }
+        function row(s, showSoon) {
+            const d = nextDate(s), left = Math.round((d - new Date().setHours(0, 0, 0, 0)) / 864e5);
+            const el = document.createElement("div"); el.className = "item";
+            const a = document.createElement("div"); const n = document.createElement("strong"); n.textContent = s.name; a.appendChild(n);
+            const sm = document.createElement("small"); sm.textContent = label[s.cycle] + " · renews " + d.toLocaleDateString(undefined, { day: "numeric", month: "short" }) + (left === 0 ? " (today)" : left > 0 ? " (in " + left + " days)" : ""); a.appendChild(sm);
+            if (left <= 7) { const f = document.createElement("span"); f.className = "soon"; f.textContent = "Soon"; n.appendChild(f) }
+            const r = document.createElement("div"); r.className = "right";
+            const c = document.createElement("div"); c.className = "cost"; c.textContent = fmt(s.cost) + " / " + label[s.cycle].toLowerCase().replace("ly", "").replace("month", "mo").replace("year", "yr").replace("quarter", "qtr").replace("week", "wk");
+            const sm2 = document.createElement("small"); sm2.textContent = "≈ " + fmt(mo(s)) + " per month"; c.appendChild(sm2);
+            const x = document.createElement("button"); x.className = "ghost"; x.textContent = "Cancel";
+            x.onclick = () => { if (x.dataset.s) { subs = subs.filter(z => z !== s); save(); render() } else { x.dataset.s = 1; x.textContent = "Remove?" } };
+            r.append(c, x); el.append(a, r); return el;
+        }
+        function render() {
+            const tm = subs.reduce((a, s) => a + mo(s), 0);
+            $("m").textContent = fmt(tm); $("y").textContent = fmt(tm * 12); $("n").textContent = subs.length;
+            const all = $("all"); all.innerHTML = "";
+            [...subs].sort((a, b) => mo(b) - mo(a)).forEach(s => all.appendChild(row(s)));
+            if (!subs.length) all.innerHTML = "<p class='empty'>Nothing yet. Add your first subscription above.</p>";
+            const so = $("soon"); so.innerHTML = "";
+            const list = subs.filter(s => (nextDate(s) - new Date().setHours(0, 0, 0, 0)) / 864e5 <= 7).sort((a, b) => nextDate(a) - nextDate(b));
+            list.forEach(s => so.appendChild(row(s)));
+            if (!list.length) so.innerHTML = "<p class='empty'>No renewals this week.</p>";
+        }
+        $("f").onsubmit = e => { e.preventDefault(); subs.push({ name: $("name").value.trim(), cost: parseFloat($("cost").value), cycle: $("cycle").value, next: $("next").value }); save(); render(); e.target.reset() };
+        render();
+    </script>
+</body>
+
+</html>
